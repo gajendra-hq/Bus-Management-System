@@ -1,0 +1,7 @@
+# Generated C++ build artifacts & SQLite database
+raajdoot.db
+*.exe
+*.o
+*.obj
+build/
+.vscode/

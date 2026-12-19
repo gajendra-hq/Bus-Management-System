@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RAAJ DOOT — Your Journey, Our Commitment.</title>
+  <link rel="icon" type="image/png" href="raajdoot-logo.png">
+  <link rel="stylesheet" href="style.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 5-Second Cinematic Intro HUD -->
+  <div class="intro-hud" id="introHud" aria-label="Intro Controls">
+    <div style="display:flex; justify-content:flex-end;">
+      <div class="intro-controls">
+        <button type="button" class="intro-btn" id="soundToggleBtn" aria-pressed="false">Sound: OFF</button>
+        <button type="button" class="intro-btn" id="skipIntroBtn">Skip Intro →</button>
+      </div>
+    </div>
+    <div class="intro-center-stage">
+      <div class="intro-signature" id="introSignature" aria-live="polite">
+        <div class="intro-signature-title">RAAJ DOOT</div>
+        <p class="intro-signature-tagline">Your Journey, Our Commitment.</p>
+      </div>
+    </div>
+    <div>
+      <div class="intro-progress-track">
+        <div class="intro-progress-fill" id="introProgressFill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary Navigation Bar -->
+  <header class="rd-nav">
+    <div class="rd-nav-inner">
+      <a href="#home" data-nav="home" class="rd-brand" aria-label="RAAJ DOOT Home">
+        <img src="raajdoot-logo.png" alt="RAAJ DOOT — Your Journey, Our Commitment." style="height:42px; width:auto; display:block;">
+      </a>
+
+      <nav class="rd-nav-links" aria-label="Primary Navigation">
+        <button type="button" class="rd-nav-link active" data-nav="home">Home</button>
+        <button type="button" class="rd-nav-link" data-nav="search">Search Buses</button>
+        <button type="button" class="rd-nav-link" data-nav="bookings">My Bookings</button>
+        <button type="button" class="rd-nav-link hidden" id="adminNavBtn" data-nav="admin">Admin Dashboard</button>
+      </nav>
+
+      <div class="rd-nav-actions" id="authNavActions">
+        <button type="button" class="btn btn-ghost" id="openLoginBtn">Login</button>
+        <button type="button" class="btn btn-primary" id="openRegisterBtn">Register</button>
+      </div>
+
+      <button type="button" class="btn btn-outline rd-mobile-toggle" id="mobileNavToggle" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <div class="rd-mobile-drawer hidden" id="mobileNavDrawer" aria-label="Mobile Navigation">
+    <button type="button" class="rd-nav-link" data-nav="home">Home</button>
+    <button type="button" class="rd-nav-link" data-nav="search">Search Buses</button>
+    <button type="button" class="rd-nav-link" data-nav="bookings">My Bookings</button>
+    <button type="button" class="rd-nav-link hidden" id="mobileAdminNavBtn" data-nav="admin">Admin Dashboard</button>
+  </div>
+
+  <main>
+    <!-- ==================== VIEW 1: HOMEPAGE ==================== -->
+    <section id="view-home" aria-label="Homepage">
+      <!-- Dedicated 3D Hero -->
+      <section class="hero-3d-stage" aria-label="RAAJ DOOT 3D Coach Showcase">
+        <canvas id="bus3dCanvas"></canvas>
+        <div class="hero-ivory-scrim"></div>
+
+        <div class="hero-overlay">
+          <div class="hero-copy-block">
+            <span class="hero-eyebrow">RAAJ DOOT Mobility · SQLite Powered</span>
+            <h1 class="hero-title">Every Journey Deserves a <span>Better</span> Beginning.</h1>
+            <p class="hero-subtitle">
+              Your Journey, Our Commitment. Real-time seat allocation, transparent fares, and curated intercity coaches backed by C++ &amp; SQLite.
+            </p>
+            <div class="hero-cta-row">
+              <button type="button" class="btn btn-primary" data-nav="search">Search Buses →</button>
+              <button type="button" class="btn btn-outline" id="replayIntroBtn">Replay 3D Intro</button>
+            </div>
+          </div>
+
+          <!-- Booking Search Form -->
+          <form class="hero-search-dock" id="homeSearchForm" aria-label="Search Bus Schedules">
+            <div class="search-field">
+              <label for="homeFrom">From City</label>
+              <select id="homeFrom" class="rd-input" required>
+                <option value="Indore">Indore</option>
+                <option value="Bhopal">Bhopal</option>
+                <option value="Gwalior">Gwalior</option>
+                <option value="Ujjain">Ujjain</option>
+                <option value="Jabalpur">Jabalpur</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <label for="homeTo">Destination City</label>
+              <select id="homeTo" class="rd-input" required>
+                <option value="Bhopal">Bhopal</option>
+                <option value="Jabalpur">Jabalpur</option>
+                <option value="Ujjain">Ujjain</option>
+                <option value="Indore">Indore</option>
+              </select>
+            </div>
+            <div class="search-field">
+              <label for="homeDate">Journey Date</label>
+              <input type="date" id="homeDate" class="rd-input" required>
+            </div>
+            <div class="search-field">
+              <label for="homePassengers">Passengers</label>
+              <select id="homePassengers" class="rd-input">
+                <option value="1">1 Passenger</option>
+                <option value="2">2 Passengers</option>
+                <option value="3">3 Passengers</option>
+                <option value="4">4 Passengers</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="height:42px;">Search Buses</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Fleet Section -->
+      <section class="rd-section" id="fleetSection" aria-label="Demo Coach Fleet">
+        <div class="container">
+          <span class="section-kicker">Demonstration Fleet · SQLite Seeded</span>
+          <h2 class="section-title">RAAJ DOOT Coach Categories</h2>
+
+          <div class="fleet-tabs" role="tablist" aria-label="Filter coach category">
+            <button type="button" class="fleet-tab-btn active" data-fleet-filter="all">All Coaches</button>
+            <button type="button" class="fleet-tab-btn" data-fleet-filter="AC Sleeper">AC Sleeper</button>
+            <button type="button" class="fleet-tab-btn" data-fleet-filter="AC Seater">AC Seater</button>
+            <button type="button" class="fleet-tab-btn" data-fleet-filter="Premium Luxury Coach">Premium Luxury Coach</button>
+          </div>
+
+          <div class="grid-3" id="fleetGrid">
+            <article class="card fleet-card" data-category="AC Sleeper">
+              <span class="badge badge-demo">AC Sleeper · Demo</span>
+              <h3 style="font-family:var(--font-serif); font-size:1.55rem; color:var(--forest-green); margin:10px 0 6px;">Raaj Doot Malwa Executive</h3>
+              <p style="font-size:0.86rem; color:var(--graphite-muted); margin-bottom:12px;">Climate-controlled overnight sleeper berths with reading lamps and USB-C charging.</p>
+              <button type="button" class="btn btn-outline" data-nav="search">View Schedules →</button>
+            </article>
+            <article class="card fleet-card" data-category="AC Seater">
+              <span class="badge badge-demo">AC Seater · Demo</span>
+              <h3 style="font-family:var(--font-serif); font-size:1.55rem; color:var(--forest-green); margin:10px 0 6px;">Raaj Doot Avantika Shuttle</h3>
+              <p style="font-size:0.86rem; color:var(--graphite-muted); margin-bottom:12px;">Ergonomic daytime express seating for short-haul intercity corridors.</p>
+              <button type="button" class="btn btn-outline" data-nav="search">View Schedules →</button>
+            </article>
+            <article class="card fleet-card" data-category="Premium Luxury Coach">
+              <span class="badge badge-demo">Premium Luxury Coach · Demo</span>
+              <h3 style="font-family:var(--font-serif); font-size:1.55rem; color:var(--forest-green); margin:10px 0 6px;">Raaj Doot Narmada Cruiser</h3>
+              <p style="font-size:0.86rem; color:var(--graphite-muted); margin-bottom:12px;">Flagship coach featuring sleeper facilities, Wi-Fi, and dedicated luggage bay.</p>
+              <button type="button" class="btn btn-outline" data-nav="search">View Schedules →</button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Popular Routes (Loaded from C++ /api/routes) -->
+      <section class="rd-section rd-section-sage" aria-label="Popular Routes">
+        <div class="container">
+          <span class="section-kicker">Sample Routes · SQLite Seed Data</span>
+          <h2 class="section-title">Popular Madhya Pradesh Corridors</h2>
+          <div class="grid-2" id="popularRoutesGrid"></div>
+        </div>
+      </section>
+
+      <!-- Interactive Madhya Pradesh Route Map -->
+      <section class="rd-section" aria-label="Interactive Madhya Pradesh Route Map">
+        <div class="container">
+          <span class="section-kicker">Interactive Network</span>
+          <h2 class="section-title">Madhya Pradesh Route Map</h2>
+          <div class="mp-map-layout">
+            <div class="card">
+              <svg viewBox="0 0 640 400" style="width:100%; height:auto;" role="img" aria-label="Madhya Pradesh Route Map">
+                <path d="M90,225 L130,175 L210,155 L270,75 L325,45 L370,105 L445,115 L545,130 L575,200 L515,265 L425,305 L325,295 L240,335 L140,310 Z"
+                      fill="#DCE5DC" fill-opacity="0.55" stroke="#173C34" stroke-opacity="0.25" stroke-width="2" />
+                <path class="mp-route-line" data-cities="Indore,Ujjain" d="M165,250 Q175,218 190,200" />
+                <path class="mp-route-line" data-cities="Indore,Bhopal" d="M165,250 Q235,235 290,210" />
+                <path class="mp-route-line" data-cities="Bhopal,Gwalior" d="M290,210 Q305,140 325,70" />
+                <path class="mp-route-line" data-cities="Bhopal,Jabalpur" d="M290,210 Q375,220 455,238" />
+                <g class="mp-city-node" data-city="Gwalior"><circle class="mp-city-dot" cx="325" cy="70" r="9"/><text x="342" y="75" font-size="13" font-weight="600">Gwalior</text></g>
+                <g class="mp-city-node" data-city="Ujjain"><circle class="mp-city-dot" cx="190" cy="200" r="8"/><text x="135" y="195" font-size="13" font-weight="600">Ujjain</text></g>
+                <g class="mp-city-node active" data-city="Indore"><circle class="mp-city-dot" cx="165" cy="250" r="10"/><text x="112" y="275" font-size="13" font-weight="600">Indore</text></g>
+                <g class="mp-city-node" data-city="Bhopal"><circle class="mp-city-dot" cx="290" cy="210" r="10"/><text x="282" y="238" font-size="13" font-weight="600">Bhopal</text></g>
+                <g class="mp-city-node" data-city="Jabalpur"><circle class="mp-city-dot" cx="455" cy="238" r="9"/><text x="450" y="265" font-size="13" font-weight="600">Jabalpur</text></g>
+              </svg>
+            </div>
+            <div class="card">
+              <span class="section-kicker">Click a City Node</span>
+              <h3 id="mpCityTitle" style="font-family:var(--font-serif); font-size:1.8rem; color:var(--forest-green); margin-bottom:8px;">Indore Hub (Demo)</h3>
+              <p id="mpCityDesc" style="font-size:0.9rem; color:var(--graphite-muted); margin-bottom:16px;">Select any city node to explore connected corridors.</p>
+              <div id="mpCityActions"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Why Choose Us & Amenities -->
+      <section class="rd-section rd-section-sage" aria-label="Why Choose RAAJ DOOT and Amenities">
+        <div class="container">
+          <span class="section-kicker">Platform Highlights</span>
+          <h2 class="section-title">Why Choose RAAJ DOOT</h2>
+          <div class="grid-4" style="margin-bottom:44px;">
+            <div class="card"><h3>Comfortable Journeys</h3><p style="font-size:0.86rem; color:var(--graphite-muted);">AC Sleeper, AC Seater, and Luxury Coach categories.</p></div>
+            <div class="card"><h3>Atomic Seat Locking</h3><p style="font-size:0.86rem; color:var(--graphite-muted);">SQLite transactions prevent double-booking of the same seat.</p></div>
+            <div class="card"><h3>Server-Side Fares</h3><p style="font-size:0.86rem; color:var(--graphite-muted);">All fares and taxes are calculated securely on the C++ server.</p></div>
+            <div class="card"><h3>Easy Cancellations</h3><p style="font-size:0.86rem; color:var(--graphite-muted);">Cancel bookings in one click and release seats immediately.</p></div>
+          </div>
+
+          <span class="section-kicker">Onboard Facilities (Demo Fleet)</span>
+          <h2 class="section-title">Travel Amenities</h2>
+          <div class="grid-3">
+            <div class="card"><strong>Air Conditioning</strong><p style="font-size:0.84rem; color:var(--graphite-muted);">Climate-controlled cabins across all demo coach categories.</p></div>
+            <div class="card"><strong>USB-C Charging &amp; Reading Lights</strong><p style="font-size:0.84rem; color:var(--graphite-muted);">Individual power ports and warm cabin reading lamps.</p></div>
+            <div class="card"><strong>Sleeper Berths &amp; Luggage Space</strong><p style="font-size:0.84rem; color:var(--graphite-muted);">Dedicated under-floor luggage bays and sleeper facilities.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Booking Steps -->
+      <section class="rd-section" aria-label="How Booking Works">
+        <div class="container">
+          <span class="section-kicker">5-Step Flow</span>
+          <h2 class="section-title">How Booking Works</h2>
+          <div class="steps-grid">
+            <div class="card"><div class="step-num">01</div><h4>Search Route</h4><p style="font-size:0.84rem; color:var(--graphite-muted);">Pick origin, destination, and date.</p></div>
+            <div class="card"><div class="step-num">02</div><h4>Select Schedule</h4><p style="font-size:0.84rem; color:var(--graphite-muted);">Compare live SQLite coach timings.</p></div>
+            <div class="card"><div class="step-num">03</div><h4>Choose Seats</h4><p style="font-size:0.84rem; color:var(--graphite-muted);">Select available seats on the 2+2 map.</p></div>
+            <div class="card"><div class="step-num">04</div><h4>Passenger Details</h4><p style="font-size:0.84rem; color:var(--graphite-muted);">Enter traveller info &amp; review fare.</p></div>
+            <div class="card"><div class="step-num">05</div><h4>Confirm Booking</h4><p style="font-size:0.84rem; color:var(--graphite-muted);">Receive unique Booking ID &amp; ticket.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Testimonials (Marked as Demo) -->
+      <section class="rd-section rd-section-sage" aria-label="Demo Passenger Testimonials">
+        <div class="container">
+          <span class="section-kicker">Sample Content · Demo Testimonials</span>
+          <h2 class="section-title">Passenger Stories</h2>
+          <div class="grid-3">
+            <blockquote class="card"><p style="font-style:italic; color:var(--forest-green);">“Smooth seat selection and instant booking ID confirmation.”</p><footer style="font-size:0.8rem; color:var(--graphite-muted); margin-top:10px;">Sample Traveller A (Demo)</footer></blockquote>
+            <blockquote class="card"><p style="font-style:italic; color:var(--forest-green);">“Clear route timings and transparent fare breakdown.”</p><footer style="font-size:0.8rem; color:var(--graphite-muted); margin-top:10px;">Sample Traveller B (Demo)</footer></blockquote>
+            <blockquote class="card"><p style="font-style:italic; color:var(--forest-green);">“Easy trip management and one-click cancellation.”</p><footer style="font-size:0.8rem; color:var(--graphite-muted); margin-top:10px;">Sample Traveller C (Demo)</footer></blockquote>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ Accordion -->
+      <section class="rd-section" aria-label="Frequently Asked Questions">
+        <div class="container">
+          <span class="section-kicker">Help Center</span>
+          <h2 class="section-title">Frequently Asked Questions</h2>
+          <div class="faq-list">
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false"><span>Are bookings saved permanently?</span><span>+</span></button>
+              <div class="faq-panel"><p>Yes. All registered users, seats, bookings, and cancellations are persisted in the <code>raajdoot.db</code> SQLite database managed by the C++17 server.</p></div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false"><span>How is double-booking prevented?</span><span>+</span></button>
+              <div class="faq-panel"><p>The C++ <code>BookingManager</code> uses atomic SQLite <code>BEGIN IMMEDIATE</code> transactions to verify and lock seats so two users cannot book the same seat.</p></div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false"><span>Is payment real?</span><span>+</span></button>
+              <div class="faq-panel"><p>No. Payments are a clearly labelled Demo Simulation and never store card numbers or CVV.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== VIEW 2: SEARCH & RESULTS ==================== -->
+    <section id="view-search" class="app-view hidden" aria-label="Search Results">
+      <div class="container">
+        <span class="section-kicker">Live SQLite Schedules (Demo Data)</span>
+        <h1 class="section-title">Available Coaches</h1>
+
+        <form class="card" id="searchFilterForm" style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto; gap:12px; margin-bottom:24px; align-items:end;">
+          <div class="search-field"><label for="filterFrom">From</label><input type="text" id="filterFrom" class="rd-input" placeholder="e.g. Indore"></div>
+          <div class="search-field"><label for="filterTo">To</label><input type="text" id="filterTo" class="rd-input" placeholder="e.g. Bhopal"></div>
+          <div class="search-field"><label for="filterDate">Date</label><input type="date" id="filterDate" class="rd-input"></div>
+          <div class="search-field">
+            <label for="filterCategory">Category</label>
+            <select id="filterCategory" class="rd-input">
+              <option value="">All Categories</option>
+              <option value="AC Sleeper">AC Sleeper</option>
+              <option value="AC Seater">AC Seater</option>
+              <option value="Premium Luxury Coach">Premium Luxury Coach</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="height:42px;">Filter</button>
+        </form>
+
+        <div id="schedulesList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SEAT SELECTION & PASSENGER DETAILS ==================== -->
+    <section id="view-seats" class="app-view hidden" aria-label="Seat Selection and Passenger Details">
+      <div class="container">
+        <button type="button" class="btn btn-outline" data-nav="search" style="margin-bottom:20px;">← Back to Schedules</button>
+        <h1 class="section-title" id="seatScheduleTitle">Select Your Seats</h1>
+        <p id="seatScheduleMeta" style="color:var(--graphite-muted); margin-bottom:24px;"></p>
+
+        <div class="seat-layout-grid">
+          <div class="coach-chassis">
+            <div style="display:flex; justify-content:space-between; margin-bottom:16px; padding-bottom:12px; border-bottom:1px dashed var(--border-subtle); font-size:0.75rem; text-transform:uppercase;">
+              <span>Front Entrance</span>
+              <strong>Driver</strong>
+            </div>
+            <div id="seatGrid" class="seat-grid" role="group" aria-label="Coach Seat Map"></div>
+            <div style="display:flex; justify-content:center; gap:18px; margin-top:20px; font-size:0.8rem;">
+              <span>⬜ Available</span>
+              <span style="color:var(--forest-green); font-weight:700;">🟩 Selected</span>
+              <span style="color:#8c9692;">☑ Booked</span>
+            </div>
+          </div>
+
+          <form class="card" id="bookingForm" aria-label="Passenger Details Form">
+            <h3 style="font-family:var(--font-serif); font-size:1.8rem; color:var(--forest-green); margin-bottom:16px;">Passenger &amp; Fare Summary</h3>
+            <div style="margin-bottom:16px; padding:12px; background:var(--bg-ivory); border-radius:8px; font-size:0.9rem;">
+              <div>Selected Seats: <strong id="selectedSeatsText">None</strong></div>
+              <div>Estimated Total (inc. 5% tax): <strong id="estimatedFareText">₹0</strong></div>
+            </div>
+
+            <div class="search-field" style="margin-bottom:12px;"><label for="paxName">Passenger Name</label><input type="text" id="paxName" class="rd-input" required minlength="2" placeholder="Full name"></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+              <div class="search-field"><label for="paxAge">Age</label><input type="number" id="paxAge" class="rd-input" min="1" max="120" required></div>
+              <div class="search-field"><label for="paxGender">Gender</label>
+                <select id="paxGender" class="rd-input" required>
+                  <option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="search-field" style="margin-bottom:12px;"><label for="paxPhone">Phone</label><input type="tel" id="paxPhone" class="rd-input" required minlength="8" placeholder="+91 98000 00000"></div>
+            <div class="search-field" style="margin-bottom:18px;"><label for="paxEmail">Email</label><input type="email" id="paxEmail" class="rd-input" required placeholder="email@example.com"></div>
+
+            <button type="submit" class="btn btn-primary" id="confirmBookingBtn" style="width:100%;" disabled>Confirm Booking (Demo Payment) →</button>
+            <p style="font-size:0.75rem; color:var(--graphite-muted); margin-top:10px;">Final fare is computed by the C++ server. Payment is a Demo Simulation; no card numbers or CVV are stored.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: BOOKING CONFIRMATION ==================== -->
+    <section id="view-confirmation" class="app-view hidden" aria-label="Booking Confirmation">
+      <div class="container">
+        <div id="confirmationCardContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: MY BOOKINGS ==================== -->
+    <section id="view-bookings" class="app-view hidden" aria-label="My Bookings">
+      <div class="container">
+        <span class="section-kicker">SQLite Persisted Reservations</span>
+        <h1 class="section-title">My Bookings</h1>
+        <div id="myBookingsList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: ADMIN DASHBOARD ==================== -->
+    <section id="view-admin" class="app-view hidden" aria-label="Admin Dashboard">
+      <div class="container">
+        <span class="section-kicker">Protected Admin Console</span>
+        <h1 class="section-title">Fleet &amp; Operations Dashboard</h1>
+
+        <div class="grid-4" id="adminStatsGrid" style="margin-bottom:28px;"></div>
+
+        <div class="grid-2" style="margin-bottom:28px;">
+          <form class="card" id="adminAddBusForm">
+            <h3 style="font-family:var(--font-serif); font-size:1.6rem; color:var(--forest-green); margin-bottom:14px;">Add Bus to Fleet</h3>
+            <div class="search-field" style="margin-bottom:10px;"><label for="admBusCode">Bus Code</label><input type="text" id="admBusCode" class="rd-input" required placeholder="RD-205"></div>
+            <div class="search-field" style="margin-bottom:10px;"><label for="admBusName">Bus Name</label><input type="text" id="admBusName" class="rd-input" required placeholder="Raaj Doot Satpura Express"></div>
+            <div class="search-field" style="margin-bottom:10px;"><label for="admBusCat">Category</label>
+              <select id="admBusCat" class="rd-input"><option>AC Sleeper</option><option>AC Seater</option><option>Premium Luxury Coach</option></select>
+            </div>
+            <div class="search-field" style="margin-bottom:14px;"><label for="admBusFac">Facilities (comma-separated)</label><input type="text" id="admBusFac" class="rd-input" value="Air Conditioning,USB-C Charging,Reading Lights"></div>
+            <button type="submit" class="btn btn-primary">Add Bus</button>
+          </form>
+
+          <div class="card">
+            <h3 style="font-family:var(--font-serif); font-size:1.6rem; color:var(--forest-green); margin-bottom:14px;">Active Fleet</h3>
+            <div class="table-wrap">
+              <table class="rd-table"><thead><tr><th>Code</th><th>Name</th><th>Category</th><th>Action</th></tr></thead><tbody id="adminBusesBody"></tbody></table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-family:var(--font-serif); font-size:1.6rem; color:var(--forest-green); margin-bottom:14px;">All SQLite Bookings</h3>
+          <div class="table-wrap">
+            <table class="rd-table"><thead><tr><th>Ref</th><th>Passenger</th><th>Coach</th><th>Route</th><th>Seats</th><th>Fare</th><th>Status</th></tr></thead><tbody id="adminBookingsBody"></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Auth Modal (Login / Register) -->
+  <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h2 id="authModalTitle" style="font-family:var(--font-serif); font-size:2rem; color:var(--forest-green);">Sign In</h2>
+        <button type="button" class="btn btn-ghost" id="closeAuthModalBtn" aria-label="Close modal">✕</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="search-field" style="margin-bottom:12px;"><label for="loginEmail">Email</label><input type="email" id="loginEmail" class="rd-input" required></div>
+        <div class="search-field" style="margin-bottom:16px;"><label for="loginPassword">Password</label><input type="password" id="loginPassword" class="rd-input" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>
+        <div style="margin-top:14px; padding:12px; background:var(--bg-ivory); border-radius:8px; font-size:0.78rem;">
+          <strong>Demo Credentials (Seeded in SQLite):</strong><br>
+          Customer: <code>guest@raajdoot.demo</code> / <code>Guest@123</code><br>
+          Admin: <code>admin@raajdoot.demo</code> / <code>Admin@123</code>
+        </div>
+        <p style="margin-top:12px; font-size:0.84rem; text-align:center;">
+          New to RAAJ DOOT? <button type="button" id="switchToRegisterBtn" style="background:none; border:none; color:var(--forest-green); font-weight:700; cursor:pointer; text-decoration:underline;">Create an account</button>
+        </p>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <div class="search-field" style="margin-bottom:10px;"><label for="regName">Full Name</label><input type="text" id="regName" class="rd-input" required minlength="2"></div>
+        <div class="search-field" style="margin-bottom:10px;"><label for="regEmail">Email</label><input type="email" id="regEmail" class="rd-input" required></div>
+        <div class="search-field" style="margin-bottom:10px;"><label for="regPhone">Phone</label><input type="tel" id="regPhone" class="rd-input" required minlength="8"></div>
+        <div class="search-field" style="margin-bottom:16px;"><label for="regPassword">Password (min 6 chars)</label><input type="password" id="regPassword" class="rd-input" required minlength="6"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+        <p style="margin-top:12px; font-size:0.84rem; text-align:center;">
+          Already have an account? <button type="button" id="switchToLoginBtn" style="background:none; border:none; color:var(--forest-green); font-weight:700; cursor:pointer; text-decoration:underline;">Sign in</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="rd-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="background:#F4F0E7; padding:10px 14px; border-radius:10px; display:inline-block; margin-bottom:10px;">
+            <img src="raajdoot-logo.png" alt="RAAJ DOOT" style="height:36px; width:auto; display:block;">
+          </div>
+          <p style="font-size:0.85rem; color:rgba(244,240,231,0.75);">Your Journey, Our Commitment. Full-stack C++17 + Crow + SQLite + Three.js OOPM Project.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Navigation</h5>
+          <ul>
+            <li><a href="#home" data-nav="home">Home</a></li>
+            <li><a href="#search" data-nav="search">Search Buses</a></li>
+            <li><a href="#bookings" data-nav="bookings">My Bookings</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Sample Routes</h5>
+          <ul>
+            <li><span>Indore → Bhopal</span></li>
+            <li><span>Bhopal → Jabalpur</span></li>
+            <li><span>Indore → Ujjain</span></li>
+            <li><span>Gwalior → Bhopal</span></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Project Info</h5>
+          <ul>
+            <li><span>Contact Placeholder</span></li>
+            <li><span>Privacy Policy (Placeholder)</span></li>
+            <li><span>Terms &amp; Conditions (Placeholder)</span></li>
+          </ul>
+        </div>
+      </div>
+      <div style="padding-top:20px; font-size:0.78rem; color:rgba(244,240,231,0.65); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <span>© 2026 RAAJ DOOT. Independent BTech OOPM Full-Stack Project.</span>
+        <span>Base 3D Model: London Bus 3D (CC BY 4.0) · Customized with RAAJ DOOT Livery</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
