@@ -5,3 +5,5 @@ raajdoot.db
 *.obj
 build/
 .vscode/
+
+/bus-management-system/
