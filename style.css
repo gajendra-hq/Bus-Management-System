@@ -47,12 +47,13 @@ body.intro-active .hero-ivory-scrim,
 body.intro-active .hero-overlay { opacity: 0; pointer-events: none; }
 
 .intro-hud {
-  position: fixed; inset: 0; z-index: 80; pointer-events: none;
+  position: fixed; inset: 0; z-index: 80; pointer-events: none; visibility: hidden;
   display: flex; flex-direction: column; justify-content: space-between;
-  padding: 24px 32px; opacity: 0; transition: opacity 0.4s ease;
+  padding: 24px 32px; opacity: 0; transition: opacity 0.4s ease, visibility 0.4s ease;
 }
-.intro-hud.visible { opacity: 1; }
-.intro-controls { display: flex; gap: 10px; margin-left: auto; pointer-events: auto; }
+.intro-hud.visible { opacity: 1; visibility: visible; }
+.intro-controls { display: flex; gap: 10px; margin-left: auto; pointer-events: none; }
+.intro-hud.visible .intro-controls { pointer-events: auto; }
 .intro-btn {
   padding: 9px 18px; border-radius: 9999px;
   border: 1px solid rgba(244, 240, 231, 0.3);
@@ -163,7 +164,11 @@ body.intro-active .hero-overlay { opacity: 0; pointer-events: none; }
 
 .card {
   background: var(--white); border: 1px solid var(--border-subtle); border-radius: 10px;
-  padding: 24px; box-shadow: var(--shadow-soft);
+  padding: 24px; box-shadow: var(--shadow-soft); min-width: 0;
+}
+.filter-form-grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr auto; gap: 12px;
+  margin-bottom: 24px; align-items: end;
 }
 .route-card { cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: transform 0.2s ease, border-color 0.2s ease; }
 .route-card:hover { transform: translateY(-2px); border-color: var(--forest-green); }
@@ -204,8 +209,9 @@ body.intro-active .hero-overlay { opacity: 0; pointer-events: none; }
 /* Tables & Modals */
 .table-wrap { width: 100%; overflow-x: auto; }
 .rd-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-.rd-table th { text-align: left; padding: 12px 16px; font-size: 0.72rem; text-transform: uppercase; background: var(--soft-sage); color: var(--forest-green); }
+.rd-table th { text-align: left; padding: 12px 16px; font-size: 0.72rem; text-transform: uppercase; background: var(--soft-sage); color: var(--forest-green); white-space: nowrap; }
 .rd-table td { padding: 14px 16px; border-bottom: 1px solid var(--border-subtle); }
+.rd-table td:first-child { white-space: nowrap; }
 
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(23, 60, 52, 0.45); backdrop-filter: blur(4px);
@@ -236,10 +242,11 @@ body.intro-active .hero-overlay { opacity: 0; pointer-events: none; }
 .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.86rem; color: rgba(244, 240, 231, 0.8); }
 
 @media (max-width: 960px) {
-  .hero-search-dock, .grid-4, .grid-3, .grid-2, .mp-map-layout, .schedule-card, .seat-layout-grid, .footer-grid {
+  .hero-search-dock, .filter-form-grid, .grid-4, .grid-3, .grid-2, .mp-map-layout, .schedule-card, .seat-layout-grid, .footer-grid {
     grid-template-columns: 1fr;
   }
   .rd-nav-links { display: none; }
+  .rd-user-label { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
 }
 
 /* Fleet Tabs, Booking Steps, FAQ & Confirmation Ticket */
@@ -310,6 +317,8 @@ body.intro-active .hero-overlay { opacity: 0; pointer-events: none; }
 
 @media (max-width: 768px) {
   .container, .rd-nav-inner, .hero-overlay { padding-left: 18px; padding-right: 18px; }
+  .rd-nav-inner { gap: 10px; }
+  .rd-user-label { display: none !important; }
   .hero-ivory-scrim {
     background: linear-gradient(180deg, rgba(244, 240, 231, 0.9) 0%, rgba(244, 240, 231, 0.45) 50%, rgba(244, 240, 231, 0.96) 100%);
   }

@@ -79,7 +79,7 @@ function updateAuthUI() {
     if (adminBtn) adminBtn.classList.toggle('hidden', state.user.role !== 'admin');
     if (mobileAdminBtn) mobileAdminBtn.classList.toggle('hidden', state.user.role !== 'admin');
     actions.innerHTML = `
-      <span style="font-size:0.84rem; font-weight:600; color:var(--forest-green);">
+      <span class="rd-user-label" style="font-size:0.84rem; font-weight:600; color:var(--forest-green);">
         ${escapeHtml(state.user.full_name)} (${escapeHtml(state.user.role_label)})
       </span>
       <button type="button" class="btn btn-outline" id="logoutBtn">Logout</button>
@@ -88,6 +88,8 @@ function updateAuthUI() {
       await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
       state.token = null;
       state.user = null;
+      state.selectedSeats = [];
+      document.getElementById('bookingForm')?.reset();
       sessionStorage.removeItem('rd_token');
       sessionStorage.removeItem('rd_user');
       updateAuthUI();
@@ -440,8 +442,16 @@ async function loadAdminDashboard() {
 // ============================================================================
 // 6. DOM Event Wiring
 // ============================================================================
+function getLocalDateString() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 function initApp() {
-  const today = new Date().toISOString().split('T')[0];
+  const today = getLocalDateString();
   const homeDate = document.getElementById('homeDate');
   if (homeDate) { homeDate.min = today; homeDate.value = today; }
 
